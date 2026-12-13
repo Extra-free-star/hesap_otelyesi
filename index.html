@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hesap Atölyesi: Ay Evresi, Not Ortalaması, KDV, Türev ve Daha Fazlası</title>
+<meta name="description" content="Ücretsiz hesaplama araçları: ay evresi, yaş, not ortalaması, yüzde, KDV, kredi taksiti, birim çevirici, boy-kilo endeksi, burç, türev ve ikinci derece denklem çözücü.">
+<style>
+:root{--bg:#f6f3ec;--fg:#1d2433;--card:#fff;--ac:#1f5f5b;--mut:#6a7280;--bd:#d9d4c6}
+@media(prefers-color-scheme:dark){:root{--bg:#131a24;--fg:#e8ecf2;--card:#1c2533;--ac:#5fc2b8;--mut:#9aa5b6;--bd:#2c3748}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 Georgia,"Times New Roman",serif;padding:16px;max-width:560px;margin:auto}
+h1{font-size:1.7rem;margin:8px 0 4px}
+p.s{color:var(--mut);margin:0 0 16px}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+nav button{font:inherit;font-size:.9rem;padding:7px 11px;border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:20px}
+nav button.on{background:var(--ac);color:var(--bg);border-color:var(--ac)}
+nav button:focus-visible,input:focus-visible,select:focus-visible,.go:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+section{display:none;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:16px}
+section.on{display:block}
+h2{margin:0 0 12px;font-size:1.25rem}
+label{display:block;font-size:.9rem;color:var(--mut);margin:10px 0 3px}
+input,select{width:100%;font:inherit;padding:9px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--fg)}
+.r{display:flex;gap:8px}.r>*{flex:1}
+.go{font:inherit;margin-top:14px;width:100%;padding:11px;border:0;border-radius:6px;background:var(--ac);color:var(--bg);font-weight:bold}
+.out{margin-top:14px;padding:12px;border-left:4px solid var(--ac);background:var(--bg);white-space:pre-line;min-height:1.5em}
+.big{font-size:3.5rem;text-align:center;line-height:1.2}
+footer{color:var(--mut);font-size:.8rem;margin-top:18px}
+</style>
+</head>
+<body>
+<h1>Hesap Atölyesi</h1>
+<nav id="nav"></nav>
+
+<section data-n="Ay evresi">
+<h2>Ay evresi</h2>
+<label>Tarih</label><input type="date" id="ayT">
+<button class="go" onclick="ay()">Göster</button>
+<div class="big" id="ayE"></div><div class="out" id="ayO"></div>
+</section>
+
+<section data-n="Yaş">
+<h2>Yaş hesaplama</h2>
+<label>Doğum tarihi</label><input type="date" id="yD">
+<button class="go" onclick="yas()">Hesapla</button><div class="out" id="yO"></div>
+</section>
+
+<section data-n="Not ortalaması">
+<h2>Not ortalaması (AGNO)</h2>
+<div id="nR"></div>
+<button class="go" style="background:var(--card);color:var(--fg);border:1px solid var(--bd)" onclick="nSatir()">Ders ekle</button>
+<button class="go" onclick="not_()">Ortalamayı hesapla</button><div class="out" id="nO"></div>
+</section>
+
+<section data-n="Yüzde">
+<h2>Yüzde hesaplama</h2>
+<div class="r"><div><label>Sayı</label><input type="number" id="pA" inputmode="decimal"></div><div><label>İkinci sayı</label><input type="number" id="pB" inputmode="decimal"></div></div>
+<button class="go" onclick="yuzde()">Hesapla</button><div class="out" id="pO"></div>
+</section>
+
+<section data-n="KDV">
+<h2>KDV hesaplama</h2>
+<label>Tutar (₺)</label><input type="number" id="kT" inputmode="decimal">
+<div class="r"><div><label>KDV oranı</label><select id="kO"><option>1</option><option>10</option><option selected>20</option></select></div>
+<div><label>Tutar nasıl?</label><select id="kM"><option value="h">KDV hariç</option><option value="d">KDV dahil</option></select></div></div>
+<button class="go" onclick="kdv()">Hesapla</button><div class="out" id="kOut"></div>
+</section>
+
+<section data-n="Kredi">
+<h2>Kredi taksiti</h2>
+<label>Kredi tutarı (₺)</label><input type="number" id="cP" inputmode="decimal">
+<div class="r"><div><label>Aylık faiz (%)</label><input type="number" id="cR" inputmode="decimal"></div><div><label>Vade (ay)</label><input type="number" id="cN" inputmode="numeric"></div></div>
+<button class="go" onclick="kredi()">Hesapla</button><div class="out" id="cO"></div>
+</section>
+
+<section data-n="Birim çevirici">
+<h2>Birim çevirici</h2>
+<label>Tür</label><select id="uK" onchange="uDoldur()"></select>
+<label>Değer</label><input type="number" id="uV" inputmode="decimal">
+<div class="r"><div><label>Şundan</label><select id="uA"></select></div><div><label>Şuna</label><select id="uB"></select></div></div>
+<button class="go" onclick="birim()">Çevir</button><div class="out" id="uO"></div>
+</section>
+
+<section data-n="Boy-kilo">
+<h2>Boy-kilo endeksi (BMI)</h2>
+<div class="r"><div><label>Kilo (kg)</label><input type="number" id="bK" inputmode="decimal"></div><div><label>Boy (cm)</label><input type="number" id="bB" inputmode="decimal"></div></div>
+<button class="go" onclick="bmi()">Hesapla</button><div class="out" id="bO"></div>
+</section>
+
+<section data-n="Burç">
+<h2>Burç bulucu</h2>
+<div class="r"><div><label>Gün</label><input type="number" id="zG" min="1" max="31" inputmode="numeric"></div><div><label>Ay</label><input type="number" id="zA" min="1" max="12" inputmode="numeric"></div></div>
+<button class="go" onclick="burc()">Bul</button><div class="out" id="zO"></div>
+</section>
+
+<section data-n="Türev">
+<h2>Türev alma</h2>
+<label>Fonksiyon (örnek: 3x^2 - 5x + 2)</label><input id="tF" autocomplete="off" autocapitalize="off">
+<button class="go" onclick="turev()">Türevini al</button><div class="out" id="tO"></div>
+</section>
+
+<section data-n="Denklem">
+<h2>İkinci derece denklem</h2>
+<p class="s">ax² + bx + c = 0</p>
+<div class="r"><div><label>a</label><input type="number" id="dA" inputmode="decimal"></div><div><label>b</label><input type="number" id="dB" inputmode="decimal"></div><div><label>c</label><input type="number" id="dC" inputmode="decimal"></div></div>
+<button class="go" onclick="denk()">Çöz</button><div class="out" id="dO"></div>
+</section>
+
+<footer>Sonuçlar bilgi amaçlıdır. Kredi ve vergi gibi önemli işlerde resmi kaynağı kontrol et.</footer>
+
+<script>
+const $=i=>document.getElementById(i),f=(x,d=2)=>(+x).toLocaleString("tr-TR",{maximumFractionDigits:d});
+const secs=[...document.querySelectorAll("section")];
+secs.forEach((s,i)=>{const b=document.createElement("button");b.textContent=s.dataset.n;b.onclick=()=>goto(i);$("nav").append(b)});
+function goto(i){secs.forEach((s,j)=>s.classList.toggle("on",i==j));[...$("nav").children].forEach((b,j)=>b.classList.toggle("on",i==j));try{history.replaceState(null,"","#"+i)}catch(e){}}
+goto(Math.min(+location.hash.slice(1)||0,secs.length-1));
+const bugun=new Date().toISOString().slice(0,10);$("ayT").value=bugun;
+
+function ay(){
+ const d=new Date($("ayT").value+"T12:00:00Z"),P=29.530588853,
+ age=(((d-Date.UTC(2000,0,6,18,14))/864e5)%P+P)%P,
+ i=Math.floor((age/P*8)+.5)%8,
+ ad=["Yeni ay","Hilal (büyüyen)","İlk dördün","Şişkin ay (büyüyen)","Dolunay","Şişkin ay (küçülen)","Son dördün","Hilal (küçülen)"],
+ em=["🌑","🌒","🌓","🌔","🌕","🌖","🌗","🌘"],
+ ilk=Math.round((1-Math.cos(2*Math.PI*age/P))/2*100),
+ dol=((P/2-age)+P)%P,yeni=(P-age)%P,
+ t=n=>new Date(d.getTime()+n*864e5).toLocaleDateString("tr-TR",{day:"numeric",month:"long",year:"numeric"});
+ $("ayE").textContent=em[i];
+ $("ayO").textContent=ad[i]+"\nAy'ın yaşı: "+f(age,1)+" gün\nAydınlık oranı: yaklaşık %"+ilk+"\nSonraki dolunay: "+t(dol)+"\nSonraki yeni ay: "+t(yeni)+"\n(Tahmini hesaptır, 1 gün sapabilir.)";
+}
+ay();
+
+function yas(){
+ const d=new Date($("yD").value),n=new Date();if(isNaN(d))return $("yO").textContent="Doğum tarihini seç.";
+ let y=n.getFullYear()-d.getFullYear(),m=n.getMonth()-d.getMonth(),g=n.getDate()-d.getDate();
+ if(g<0){m--;g+=new Date(n.getFullYear(),n.getMonth(),0).getDate()}if(m<0){y--;m+=12}
+ const gun=Math.floor((n-d)/864e5);
+ $("yO").textContent=y+" yıl, "+m+" ay, "+g+" gün\nToplam "+f(gun,0)+" gün yaşadın.";
+}
+
+const H={AA:4,BA:3.5,BB:3,CB:2.5,CC:2,DC:1.5,DD:1,FF:0};
+function nSatir(){const d=document.createElement("div");d.className="r";
+ d.innerHTML='<div><label>Kredi</label><input type="number" class="nk" inputmode="numeric" value="3"></div><div><label>Harf notu</label><select class="nh">'+Object.keys(H).map(k=>"<option>"+k+"</option>").join("")+"</select></div>";$("nR").append(d)}
+nSatir();nSatir();nSatir();
+function not_(){let k=0,p=0;document.querySelectorAll("#nR .r").forEach(r=>{const c=+r.querySelector(".nk").value;k+=c;p+=c*H[r.querySelector(".nh").value]});
+ $("nO").textContent=k?"Ortalama: "+f(p/k)+" / 4,00\nToplam kredi: "+k:"Kredi gir."}
+
+function yuzde(){const a=+$("pA").value,b=+$("pB").value;
+ $("pO").textContent=f(a)+" sayısının %"+f(b)+"'i = "+f(a*b/100)+"\n"+f(a)+", "+f(b)+" sayısının %"+(b?f(a/b*100):"–")+"'i\n"+f(a)+" sayısına %"+f(b)+" eklersen = "+f(a*(1+b/100))+"\n"+f(a)+" sayısından %"+f(b)+" çıkarırsan = "+f(a*(1-b/100))}
+
+function kdv(){const t=+$("kT").value,o=+$("kO").value,h=$("kM").value=="h",net=h?t:t/(1+o/100),v=net*o/100;
+ $("kOut").textContent="KDV hariç: "+f(net)+" ₺\nKDV (%"+o+"): "+f(v)+" ₺\nKDV dahil: "+f(net+v)+" ₺"}
+
+function kredi(){const P=+$("cP").value,r=+$("cR").value/100,n=+$("cN").value;if(!P||!n)return $("cO").textContent="Tutar ve vade gir.";
+ const a=r?P*r/(1-Math.pow(1+r,-n)):P/n;
+ $("cO").textContent="Aylık taksit: "+f(a)+" ₺\nToplam ödeme: "+f(a*n)+" ₺\nToplam faiz: "+f(a*n-P)+" ₺\n(Vergi ve masraflar dahil değildir.)"}
+
+const U={"Uzunluk":{mm:.001,cm:.01,m:1,km:1e3,"inç":.0254,fit:.3048,mil:1609.344},
+"Ağırlık":{g:.001,kg:1,ton:1e3,libre:.45359237,ons:.0283495},
+"Alan":{"m²":1,"km²":1e6,dönüm:1e3,hektar:1e4,"fit²":.092903},
+"Hacim":{ml:.001,litre:1,"m³":1e3,galon:3.78541},
+"Sıcaklık":{"°C":0,"°F":0,K:0}};
+$("uK").innerHTML=Object.keys(U).map(k=>"<option>"+k+"</option>").join("");
+function uDoldur(){const o=Object.keys(U[$("uK").value]).map(k=>"<option>"+k+"</option>").join("");$("uA").innerHTML=o;$("uB").innerHTML=o;$("uB").selectedIndex=1}
+uDoldur();
+function birim(){const k=$("uK").value,v=+$("uV").value,a=$("uA").value,b=$("uB").value;let r;
+ if(k=="Sıcaklık"){const c=a=="°C"?v:a=="°F"?(v-32)*5/9:v-273.15;r=b=="°C"?c:b=="°F"?c*9/5+32:c+273.15}
+ else r=v*U[k][a]/U[k][b];
+ $("uO").textContent=f(v,6)+" "+a+" = "+f(r,6)+" "+b}
+
+function bmi(){const k=+$("bK").value,b=+$("bB").value/100;if(!k||!b)return $("bO").textContent="Kilo ve boy gir.";
+ const x=k/(b*b),s=x<18.5?"Zayıf":x<25?"Normal":x<30?"Fazla kilolu":"Obez";
+ $("bO").textContent="BMI: "+f(x,1)+" ("+s+")\nSağlıklı kilo aralığı: "+f(18.5*b*b,1)+" – "+f(24.9*b*b,1)+" kg\n(Genel bir göstergedir, doktor yerine geçmez.)"}
+
+function burc(){const g=+$("zG").value,a=+$("zA").value;if(!g||!a||a>12||g>31)return $("zO").textContent="Gün ve ay gir.";
+ const L=[[120,"Kova ♒"],[219,"Balık ♓"],[321,"Koç ♈"],[420,"Boğa ♉"],[521,"İkizler ♊"],[621,"Yengeç ♋"],[723,"Aslan ♌"],[823,"Başak ♍"],[923,"Terazi ♎"],[1023,"Akrep ♏"],[1122,"Yay ♐"],[1222,"Oğlak ♑"]],x=a*100+g;
+ let r="Oğlak ♑";L.forEach(e=>{if(x>=e[0])r=e[1]});$("zO").textContent="Burcun: "+r}
+
+function turev(){
+ let s=$("tF").value.replace(/\s|\*/g,"").replace(/X/g,"x").replace(/,/g,".").replace(/-/g,"+-");
+ const T=s.split("+").filter(Boolean),R=[],adim=[];
+ for(const t of T){
+  let m=t.match(/^(-?)(\d*\.?\d*)x(?:\^(-?\d+))?$/);
+  if(m){const c=(m[1]?-1:1)*(m[2]===""?1:+m[2]),n=m[3]===undefined?1:+m[3],nc=c*n;
+   adim.push(t+"  →  "+f(c)+"·"+n+" x^"+(n-1)+(n==1?" = "+f(c):""));
+   if(nc!==0)R.push([nc,n-1])}
+  else if(/^-?\d+\.?\d*$/.test(t)){adim.push(t+"  →  sabit sayının türevi 0")}
+  else return $("tO").textContent="Anlayamadım. Şu biçimde yaz: 3x^2 - 5x + 2\n(Sin, cos, ln gibi fonksiyonlar henüz yok.)"}
+ const w=R.map(([c,p],i)=>{const a=Math.abs(c),sg=c<0?"-":"+",g=p==0?f(a):(a==1?"":f(a))+"x"+(p==1?"":"^"+p);return (i==0?(c<0?"-":""):" "+sg+" ")+g}).join("");
+ $("tO").textContent="Kural: x^n → n·x^(n-1)\n\n"+adim.join("\n")+"\n\nSonuç: f'(x) = "+(w||"0")}
+
+function denk(){const a=+$("dA").value,b=+$("dB").value,c=+$("dC").value;
+ if(!a)return $("dO").textContent=b?"a = 0 ise denklem birinci derecedir: x = "+f(-c/b,4):"a sıfır olamaz.";
+ const D=b*b-4*a*c;let r="Δ = b² − 4ac = "+f(D,4)+"\n";
+ if(D>0)r+="İki farklı gerçek kök:\nx₁ = "+f((-b+Math.sqrt(D))/(2*a),4)+"\nx₂ = "+f((-b-Math.sqrt(D))/(2*a),4);
+ else if(D==0)r+="Çift kök: x = "+f(-b/(2*a),4);
+ else r+="Gerçek kök yok. Karmaşık kökler:\nx = "+f(-b/(2*a),4)+" ± "+f(Math.sqrt(-D)/(2*a),4)+"i";
+ $("dO").textContent=r}
+</script>
+</body>
+</html>
